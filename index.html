@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HR Connect ULTRA | Многопользовательский поиск кандидатов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --border: #e8e8ed;
+            --accent: #007aff;
+            --accent-hover: #005fc5;
+            --accent-light: rgba(0,122,255,0.08);
+            --success: #34c759;
+            --warning: #ff9f0a;
+            --danger: #ff3b30;
+            --shadow: 0 4px 12px rgba(0,0,0,0.04);
+            --sidebar-width: 280px;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #000000;
+            --bg-secondary: #1c1c1e;
+            --bg-card: #1c1c1e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #8e8e93;
+            --border: #2c2c2e;
+            --accent: #0a84ff;
+            --accent-light: rgba(10,132,255,0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        /* Auth */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+        }
+        .auth-card {
+            background: var(--bg-secondary);
+            border-radius: 28px;
+            padding: 40px;
+            width: 90%;
+            max-width: 420px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .auth-card h2 { margin-bottom: 24px; text-align: center; font-weight: 600; }
+        .auth-card input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .auth-card button {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-card button:hover { background: var(--accent-hover); }
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .auth-switch span { color: var(--accent); font-weight: 500; }
+        /* Main App */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 28px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 12px;
+        }
+        .logo-icon { font-size: 28px; }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), #5856d6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-item:hover { background: var(--accent-light); color: var(--accent); }
+        .nav-item.active { background: var(--accent); color: white; }
+        /* Main content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 28px 32px;
+        }
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-secondary);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+        }
+        .logout-btn, .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .btn-primary {
+            background: var(--accent);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        /* Tabs */
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Search panels (сохраняем стили из оригинального сайта) */
+        .search-panel {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+        .search-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 60px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .search-btn {
+            padding: 14px 32px;
+            background: var(--accent);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .results-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .result-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .result-phone { font-size: 18px; font-weight: 600; color: var(--accent); }
+        .result-status {
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            background: var(--success);
+            color: white;
+            display: inline-block;
+        }
+        .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .social-btn {
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: var(--bg-primary);
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .history-list {
+            margin-top: 24px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .admin-panel {
+            margin-top: 24px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+        }
+        /* Канбан и глубокий поиск (копируем из оригинала) */
+        .phones-container {
+            background: rgba(0,0,0,0.03);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .phone-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: center; }
+        .remove-phone {
+            background: rgba(244,67,54,0.2);
+            border: 1px solid rgba(244,67,54,0.3);
+            color: #f44336;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .add-phone-btn {
+            background: rgba(0,122,255,0.1);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .search-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .search-option {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .search-option.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .info-card {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .info-card h3 { color: var(--accent); margin-bottom: 12px; }
+        .method-list { list-style: none; }
+        .method-list li { margin-bottom: 10px; font-size: 13px; }
+        .method-list strong { color: var(--accent); }
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; padding: 20px 12px; }
+            .sidebar .logo-text, .sidebar .nav-item span { display: none; }
+            .main-content { margin-left: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card">
+            <h2 id="authTitle">Вход в HR Connect ULTRA</h2>
+            <input type="email" id="authEmail" placeholder="Email">
+            <input type="text" id="authLogin" placeholder="Логин">
+            <input type="password" id="authPassword" placeholder="Пароль">
+            <button id="authSubmitBtn">Войти</button>
+            <div class="auth-switch" id="authSwitch">Нет аккаунта? <span>Зарегистрироваться</span></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="app" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🔍</span>
+                <span class="logo-text">HR Connect ULTRA</span>
+            </div>
+            <nav>
+                <div class="nav-item active" data-tab="single"><i class="fas fa-user"></i><span> Один кандидат</span></div>
+                <div class="nav-item" data-tab="batch"><i class="fas fa-list"></i><span> Список кандидатов</span></div>
+                <div class="nav-item" data-tab="deep"><i class="fas fa-search"></i><span> Глубокий поиск</span></div>
+                <div class="nav-item" data-tab="methods"><i class="fas fa-book"></i><span> Все методы</span></div>
+                <div class="nav-item" data-tab="history"><i class="fas fa-history"></i><span> История</span></div>
+                <div class="nav-item" data-tab="admin" id="adminTab" style="display:none;"><i class="fas fa-users-cog"></i><span> Управление</span></div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="main-header">
+                <h1 class="page-title" id="pageTitle">Один кандидат</h1>
+                <div class="user-info">
+                    <span id="userNameDisplay">Менеджер</span>
+                    <span id="userRoleBadge" class="badge">Менеджер</span>
+                    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> Тема</button>
+                    <button class="logout-btn" id="logoutBtn">Выйти</button>
+                </div>
+            </div>
+
+            <!-- Вкладка: один кандидат -->
+            <div id="tab-single" class="tab-content active">
+                <div class="search-panel">
+                    <div class="search-input-group">
+                        <input type="text" id="singlePhone" class="search-input" placeholder="+7 999 123-45-67">
+                        <input type="text" id="singleName" class="search-input" placeholder="Имя (необязательно)">
+                        <button class="search-btn" id="singleSearchBtn">🔍 Найти кандидата</button>
+                    </div>
+                    <div id="singleResult" class="results-grid"></div>
+                </div>
+            </div>
+
+            <!-- Вкладка: список кандидатов -->
+            <div id="tab-batch" class="tab-content">
+                <div class="phones-container">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                        <label>📋 Номера кандидатов</label>
+                        <button class="add-phone-btn" id="addPhoneBtn">+ Добавить номер</button>
+                    </div>
+                    <div id="phonesList">
+                        <div class="phone-row">
+                            <input type="tel" class="search-input batch-phone" placeholder="999 123-45-67">
+                            <button class="remove-phone" style="visibility: hidden;">✕</button>
+                        </div>
+                    </div>
+                    <div style="font-size: 11px; margin-top: 12px;">Добавьте до 20 номеров</div>
+                </div>
+                <button class="search-btn" id="batchSearchBtn">🔍 ПОЛУЧИТЬ ССЫЛКИ ДЛЯ ВСЕХ</button>
+                <div id="batchResult" class="results-grid" style="margin-top: 24px;"></div>
+            </div>
+
+            <!-- Вкладка: глубокий поиск -->
+            <div id="tab-deep" class="tab-content">
+                <div class="search-panel">
+                    <div class="search-input-group">
+                        <input type="text" id="deepQuery" class="search-input" placeholder="Номер телефона или username">
+                    </div>
+                    <div class="search-options" id="deepOptions">
+                        <div class="search-option active" data-source="all">🌐 Все источники</div>
+                        <div class="search-option" data-source="social">📱 Соцсети</div>
+                        <div class="search-option" data-source="jobs">💼 Вакансии</div>
+                        <div class="search-option" data-source="code">💻 Код/форумы</div>
+                        <div class="search-option" data-source="search">🔍 Поисковики</div>
+                    </div>
+                    <button class="search-btn" id="deepSearchBtn">🔍 ГЛУБОКИЙ ПОИСК</button>
+                    <div id="deepResult" class="results-grid" style="margin-top: 24px;"></div>
+                </div>
+            </div>
+
+            <!-- Вкладка: все методы -->
+            <div id="tab-methods" class="tab-content">
+                <div class="info-grid">
+                    <div class="info-card"><h3>📱 Прямые методы</h3><ul class="method-list"><li><strong>tg://resolve?phone=...</strong> — прямая ссылка</li><li><strong>https://t.me/+7...</strong> — веб-версия</li></ul></div>
+                    <div class="info-card"><h3>📘 Социальные сети</h3><ul class="method-list"><li>VK — vk.com/search?c[phone]=...</li><li>Twitter — twitter.com/search?q=...</li><li>Facebook, Instagram, LinkedIn</li></ul></div>
+                    <div class="info-card"><h3>💼 Сайты вакансий</h3><ul class="method-list"><li>HH.ru, Habr Career, SuperJob, LinkedIn, FL.ru, Kwork</li></ul></div>
+                    <div class="info-card"><h3>💻 Код и форумы</h3><ul class="method-list"><li>GitHub, GitLab, Stack Overflow, Habr, Toster, CyberForum</li></ul></div>
+                    <div class="info-card"><h3>🔍 Поисковые системы</h3><ul class="method-list"><li>Google, Яндекс, Bing, DuckDuckGo, Яндекс.Люди</li></ul></div>
+                    <div class="info-card"><h3>⚠️ Открытые базы</h3><ul class="method-list"><li>Have I Been Pwned, LeakCheck, DeHashed, Truecaller, GetContact</li></ul></div>
+                </div>
+                <div class="search-panel" style="margin-top: 20px;">
+                    <p>💡 Совет: Комбинируйте методы. Начните с поиска на HH.ru и Habr Career — там кандидаты чаще всего оставляют Telegram.</p>
+                </div>
+            </div>
+
+            <!-- Вкладка: история -->
+            <div id="tab-history" class="tab-content">
+                <div class="history-list">
+                    <h3 style="margin-bottom: 16px;">📋 История поиска</h3>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+
+            <!-- Вкладка: управление пользователями (админ) -->
+            <div id="tab-admin" class="tab-content">
+                <div class="admin-panel" id="adminPanel">
+                    <h3>👥 Управление пользователями</h3>
+                    <button class="search-btn" id="addManagerBtn" style="margin-top: 12px; padding: 8px 20px;">+ Добавить менеджера</button>
+                    <div id="userList" class="user-list" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ---------- МОДЕЛЬ ПОЛЬЗОВАТЕЛЕЙ ----------
+        let users = JSON.parse(localStorage.getItem('hr_users')) || [
+            { id: 1, email: 'admin@hr.com', login: 'admin', password: btoa('admin123'), role: 'admin', name: 'Администратор', history: [] },
+            { id: 2, email: 'manager1@hr.com', login: 'manager1', password: btoa('manager123'), role: 'manager', name: 'Анна Менеджер', history: [] },
+            { id: 3, email: 'manager2@hr.com', login: 'manager2', password: btoa('manager123'), role: 'manager', name: 'Дмитрий Менеджер', history: [] }
+        ];
+        let currentUser = null;
+        let darkMode = localStorage.getItem('theme') === 'dark';
+
+        function saveUsers() { localStorage.setItem('hr_users', JSON.stringify(users)); }
+        function saveUserHistory() {
+            const idx = users.findIndex(u => u.id === currentUser.id);
+            if (idx !== -1) { users[idx] = currentUser; saveUsers(); }
+        }
+        function addToHistory(query, result) {
+            if (!currentUser.history) currentUser.history = [];
+            currentUser.history.unshift({ id: Date.now(), query, result: result.name || result.phone, date: new Date().toLocaleString() });
+            if (currentUser.history.length > 20) currentUser.history.pop();
+            saveUserHistory();
+            renderHistory();
+        }
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (!currentUser.history || currentUser.history.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px;">📭 История поиска пуста</div>';
+                return;
+            }
+            container.innerHTML = currentUser.history.map(h => `
+                <div class="history-item">
+                    <div><strong>${h.query}</strong><br><small>${h.date}</small></div>
+                    <button class="search-btn" style="padding:6px 16px;" onclick="repeatSearch('${h.query}')">🔍 Повторить</button>
+                </div>
+            `).join('');
+        }
+        window.repeatSearch = function(q) {
+            document.getElementById('singlePhone').value = q;
+            document.querySelector('[data-tab="single"]').click();
+            performSingleSearch();
+        };
+
+        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ПОИСКА (копия из оригинала) ----------
+        function getOperator(phone) {
+            const code = phone.replace(/[\s\-\(\)]/g, '').slice(0,3);
+            const map = { '901':'МТС','902':'МТС','903':'МТС','904':'МТС','905':'МТС','906':'МТС','909':'МТС','910':'МТС','911':'МТС','912':'МТС','913':'Мегафон','914':'Мегафон','915':'Мегафон','916':'Мегафон','917':'Мегафон','918':'Мегафон','919':'Мегафон','920':'Мегафон','921':'Мегафон','922':'Мегафон','923':'Мегафон','924':'Мегафон','925':'Билайн','926':'Билайн','927':'Билайн','928':'Билайн','929':'Билайн','930':'Билайн','931':'Билайн','932':'Билайн','933':'Билайн','934':'Билайн','935':'Билайн','936':'Билайн','937':'Билайн','938':'Билайн','939':'Билайн','950':'Tele2','951':'Tele2','952':'Tele2','953':'Tele2','954':'Tele2','955':'Tele2','956':'Tele2','957':'Tele2','958':'Tele2','959':'Tele2','960':'Tele2','961':'Tele2','962':'Tele2' };
+            return map[code] || 'Оператор';
+        }
+        function getRegion(phone) {
+            const code = phone.replace(/[\s\-\(\)]/g, '').slice(0,3);
+            const reg = { '901':'Москва','902':'Москва','903':'Москва','904':'Москва','905':'Москва','906':'Москва','909':'Москва','910':'Центр','911':'Центр','912':'Центр','913':'Сибирь','914':'Дальний Восток','915':'Центр','916':'Центр','917':'Центр','918':'Центр','919':'Центр','920':'Центр','921':'СПб','922':'Урал','923':'Сибирь','924':'Дальний Восток','925':'Москва','926':'Москва','927':'Поволжье','928':'Юг','929':'Москва' };
+            return reg[code] || 'Россия';
+        }
+        function formatPhoneDisplay(phone) {
+            const clean = phone.replace(/[\s\-\(\)]/g, '');
+            if (clean.length===10) return `+7 ${clean.slice(0,3)} ${clean.slice(3,6)}-${clean.slice(6,8)}-${clean.slice(8,10)}`;
+            return phone;
+        }
+        function copyToClipboard(text) { navigator.clipboard.writeText(text); alert('✅ Ссылка скопирована!'); }
+        function performSingleSearch() {
+            let phone = document.getElementById('singlePhone').value.trim();
+            const name = document.getElementById('singleName').value.trim();
+            if (!phone && !name) { alert('Введите номер или имя'); return; }
+            const clean = phone.replace(/[\s\-\(\)]/g, '');
+            const isValid = /^[0-9]{10}$/.test(clean);
+            if (!isValid && !name) { document.getElementById('singleResult').innerHTML = '<div class="result-card">❌ Неверный формат номера</div>'; return; }
+            const operator = isValid ? getOperator(clean) : '—';
+            const region = isValid ? getRegion(clean) : '—';
+            const displayPhone = isValid ? formatPhoneDisplay(clean) : phone;
+            const candidateName = name || 'Кандидат';
+            const tgApp = `tg://resolve?phone=7${clean}`;
+            const tgWeb = `https://t.me/+${clean}`;
+            addToHistory(phone || name, { name: candidateName, phone: displayPhone });
+            document.getElementById('singleResult').innerHTML = `
+                <div class="result-card">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                        <span class="result-phone">📞 ${displayPhone}</span>
+                        <span class="result-status">${operator}</span>
+                    </div>
+                    <div><strong>${candidateName}</strong> • 📍 ${region}</div>
+                    <div class="social-links">
+                        <a href="${tgApp}" class="social-btn" target="_blank"><i class="fab fa-telegram"></i> Приложение</a>
+                        <a href="${tgWeb}" class="social-btn" target="_blank"><i class="fas fa-globe"></i> Веб-версия</a>
+                        <button class="social-btn" onclick="copyToClipboard('${tgWeb}')"><i class="fas fa-copy"></i> Копировать</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Массовый поиск
+        function renderBatchResults(phones) {
+            const container = document.getElementById('batchResult');
+            if (!phones.length) { container.innerHTML = '<div class="result-card">Нет номеров</div>'; return; }
+            container.innerHTML = phones.map(phone => {
+                const clean = phone.replace(/[\s\-\(\)]/g, '');
+                const display = formatPhoneDisplay(clean);
+                const tgApp = `tg://resolve?phone=7${clean}`;
+                const tgWeb = `https://t.me/+${clean}`;
+                return `<div class="result-card"><div class="result-phone">📞 ${display}</div><div class="social-links"><a href="${tgApp}" target="_blank" class="social-btn">💬 Telegram (приложение)</a><a href="${tgWeb}" target="_blank" class="social-btn">🌐 Веб-версия</a><button class="social-btn" onclick="copyToClipboard('${tgWeb}')">📋 Копировать</button></div></div>`;
+            }).join('');
+        }
+        // Глубокий поиск (имитация)
+        function performDeepSearch() {
+            const query = document.getElementById('deepQuery').value.trim();
+            if (!query) { alert('Введите номер или username'); return; }
+            const source = document.querySelector('#deepOptions .search-option.active').dataset.source;
+            const results = [
+                { name: 'Google', url: `https://www.google.com/search?q="${encodeURIComponent(query)}"+site:t.me` },
+                { name: 'VK', url: `https://vk.com/search?c[phone]=${encodeURIComponent(query)}` },
+                { name: 'GitHub', url: `https://github.com/search?q=${encodeURIComponent(query)}` },
+                { name: 'HH.ru', url: `https://hh.ru/search/resume?text=${encodeURIComponent(query)}` }
+            ];
+            document.getElementById('deepResult').innerHTML = `<div class="results-grid">${results.map(r => `<div class="result-card"><div class="result-phone">🔍 ${r.name}</div><a href="${r.url}" target="_blank" class="social-btn">Открыть →</a></div>`).join('')}</div>`;
+        }
+
+        // ---------- УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ----------
+        function renderAdminPanel() {
+            if (currentUser.role !== 'admin') return;
+            document.getElementById('adminTab').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'block';
+            const managers = users.filter(u => u.role === 'manager');
+            document.getElementById('userList').innerHTML = managers.map(u => `
+                <div class="user-item">
+                    <div><strong>${u.name}</strong><br><small>${u.email} | ${u.login}</small></div>
+                    <div><button class="logout-btn" onclick="deleteUser(${u.id})">🗑️ Удалить</button></div>
+                </div>
+            `).join('');
+        }
+        window.deleteUser = function(id) {
+            if (confirm('Удалить менеджера?')) {
+                users = users.filter(u => u.id !== id);
+                saveUsers();
+                renderAdminPanel();
+            }
+        };
+        function addManager() {
+            const email = prompt('Email менеджера:'); if(!email) return;
+            const login = prompt('Логин:'); if(!login) return;
+            const pwd = prompt('Пароль:'); if(!pwd) return;
+            const name = prompt('Имя менеджера:'); if(!name) return;
+            if (users.find(u => u.email === email || u.login === login)) { alert('Пользователь уже существует'); return; }
+            const newId = Math.max(...users.map(u=>u.id),0)+1;
+            users.push({ id: newId, email, login, password: btoa(pwd), role: 'manager', name, history: [] });
+            saveUsers();
+            renderAdminPanel();
+            alert('✅ Менеджер добавлен');
+        }
+
+        // ---------- АВТОРИЗАЦИЯ ----------
+        function handleAuth() {
+            const email = document.getElementById('authEmail').value;
+            const login = document.getElementById('authLogin').value;
+            const pwd = document.getElementById('authPassword').value;
+            const isReg = document.getElementById('authSubmitBtn').textContent === 'Зарегистрироваться';
+            if (isReg) {
+                if (users.find(u => u.email === email || u.login === login)) { alert('Уже существует'); return; }
+                const newId = Math.max(...users.map(u=>u.id),0)+1;
+                users.push({ id: newId, email, login, password: btoa(pwd), role: 'manager', name: login, history: [] });
+                saveUsers();
+                alert('Регистрация успешна! Войдите');
+                document.getElementById('authSubmitBtn').textContent = 'Войти';
+                document.getElementById('authTitle').textContent = 'Вход в HR Connect ULTRA';
+                document.getElementById('authSwitch').innerHTML = 'Нет аккаунта? <span>Зарегистрироваться</span>';
+                return;
+            }
+            const user = users.find(u => (u.email === email || u.login === login) && u.password === btoa(pwd));
+            if (user) {
+                currentUser = user;
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                document.getElementById('userNameDisplay').textContent = user.name;
+                document.getElementById('userRoleBadge').textContent = user.role === 'admin' ? 'Администратор' : 'Менеджер';
+                renderHistory();
+                if (user.role === 'admin') renderAdminPanel();
+                localStorage.setItem('hr_current_user', user.id);
+                // Переключить вкладку на "один кандидат"
+                document.querySelector('.nav-item.active').classList.remove('active');
+                document.querySelector('[data-tab="single"]').classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.getElementById('tab-single').classList.add('active');
+                document.getElementById('pageTitle').textContent = 'Один кандидат';
+            } else {
+                alert('Неверный логин или пароль');
+            }
+        }
+
+        // ---------- ТЕМА ----------
+        function setTheme(isDark) {
+            if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            else document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').innerHTML = isDark ? '<i class="fas fa-sun"></i> Светлая' : '<i class="fas fa-moon"></i> Тёмная';
+        }
+        setTheme(darkMode);
+        document.getElementById('themeToggle').onclick = () => { darkMode = !darkMode; setTheme(darkMode); };
+
+        // ---------- НАВИГАЦИЯ ----------
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const titles = { single:'Один кандидат', batch:'Список кандидатов', deep:'Глубокий поиск', methods:'Все методы', history:'История', admin:'Управление' };
+            document.getElementById('pageTitle').textContent = titles[tabId];
+            if (tabId === 'history') renderHistory();
+            if (tabId === 'admin' && currentUser.role === 'admin') renderAdminPanel();
+        }
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => switchTab(item.dataset.tab));
+        });
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ----------
+        document.getElementById('singleSearchBtn').onclick = performSingleSearch;
+        document.getElementById('singlePhone').addEventListener('keypress', e => { if (e.key === 'Enter') performSingleSearch(); });
+        document.getElementById('batchSearchBtn').onclick = () => {
+            const inputs = document.querySelectorAll('.batch-phone');
+            const phones = [];
+            inputs.forEach(inp => {
+                let val = inp.value.replace(/[\s\-\(\)]/g, '');
+                if (val && /^[0-9]{10}$/.test(val)) phones.push(val);
+            });
+            renderBatchResults(phones);
+        };
+        document.getElementById('deepSearchBtn').onclick = performDeepSearch;
+        document.getElementById('addPhoneBtn').onclick = () => {
+            const list = document.getElementById('phonesList');
+            if (list.children.length >= 20) { alert('Максимум 20 номеров'); return; }
+            const row = document.createElement('div'); row.className = 'phone-row';
+            row.innerHTML = `<input type="tel" class="search-input batch-phone" placeholder="999 123-45-67"><button class="remove-phone">✕</button>`;
+            row.querySelector('.remove-phone').onclick = () => row.remove();
+            list.appendChild(row);
+        };
+        document.querySelectorAll('#deepOptions .search-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('#deepOptions .search-option').forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+            });
+        });
+        document.getElementById('addManagerBtn').onclick = addManager;
+        document.getElementById('logoutBtn').onclick = () => { currentUser = null; localStorage.removeItem('hr_current_user'); location.reload(); };
+        document.getElementById('authSubmitBtn').onclick = handleAuth;
+        document.getElementById('authSwitch').onclick = () => {
+            const isLogin = document.getElementById('authSubmitBtn').textContent === 'Войти';
+            document.getElementById('authSubmitBtn').textContent = isLogin ? 'Зарегистрироваться' : 'Войти';
+            document.getElementById('authTitle').textContent = isLogin ? 'Регистрация' : 'Вход в HR Connect ULTRA';
+            document.getElementById('authSwitch').innerHTML = isLogin ? 'Уже есть аккаунт? <span>Войти</span>' : 'Нет аккаунта? <span>Зарегистрироваться</span>';
+        };
+
+        // Проверка сохранённой сессии
+        const saved = localStorage.getItem('hr_current_user');
+        if (saved) {
+            const u = users.find(u => u.id === parseInt(saved));
+            if (u) { currentUser = u; document.getElementById('authContainer').style.display = 'none'; document.getElementById('mainApp').style.display = 'flex'; document.getElementById('userNameDisplay').textContent = u.name; document.getElementById('userRoleBadge').textContent = u.role === 'admin' ? 'Администратор' : 'Менеджер'; renderHistory(); if (u.role === 'admin') renderAdminPanel(); }
+        }
+    </script>
+</body>
+</html>
